@@ -4,6 +4,7 @@ const Doctor = require('../models/Doctor');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { signToken } = require('../utils/token');
+const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || 'admin@hms.com';
 
 // Only patients can sign up on their own. Doctors are added by the admin.
 const register = asyncHandler(async (req, res) => {
@@ -39,7 +40,9 @@ const login = asyncHandler(async (req, res) => {
   if (!user || !(await user.comparePassword(password))) {
     throw new ApiError(401, 'Invalid email or password');
   }
-  if (!user.isActive) throw new ApiError(403, 'Your account has been disabled');
+  if (!user.isActive) {
+    throw new ApiError(403, `Your account has been disabled. Please contact ${SUPPORT_EMAIL} for support.`);
+  }
 
   res.json({ token: signToken(user), user });
 });
